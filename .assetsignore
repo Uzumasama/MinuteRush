@@ -7,3 +7,8 @@ package.json
 package-lock.json
 README.txt
 .assetsignore
+AGENTS.md
+README.md
+docs/
+scripts/
+tests/
