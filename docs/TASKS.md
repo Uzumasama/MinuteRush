@@ -50,7 +50,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Create `js/config.mjs` exporting `SITE_URL` (value currently used in `index.html` canonical, without trailing slash) and `SITE_NAME = 'MinuteRush'`.
   - Done when: home page looks and behaves exactly as before.
 
-- [ ] **T0.3 Core modules** — Needs: T0.2
+- [x] **T0.3 Core modules** — Needs: T0.2
   - Create in `js/core/`: `dom.mjs` (`h(tag, attrs, ...children)`: builds elements, children strings become text nodes, supports `class`, `dataset`, `aria-*`, boolean attrs, `on<Event>` handlers; never parses HTML),
     `storage.mjs` (the only module touching localStorage; API per AGENTS §6: `readInt, writeInt, readJSON(key, validate, fallback), writeJSON, bestKey(id, scoreVersion, duration), getBest, setBest, getTotalGames, incTotalGames`; accepts an injectable storage object for tests; every call try/catch),
     `rng.mjs` (`mulberry32, hashString` (FNV-1a 32-bit, unsigned), `subRng(seed, key)` = `mulberry32(hashString(seed + ':' + key))`, `randomSeed, shuffle` (Fisher–Yates, returns new array), `randInt(rng,min,max)` inclusive, `pick`),
@@ -197,3 +197,4 @@ Errors (exit 1):
 
 - 2026-12-20 — `codex/t0-1-hygiene`: verified `.assetsignore` and added a styled, noindex 404 page.
 - 2026-12-20 — `codex/t0-2-shared-css-config`: extracted the home CSS verbatim and added site configuration constants.
+- 2026-12-20 — `codex/t0-3-core-modules`: added pure core helpers, a pause-aware scheduler, runner shell, and core tests.
