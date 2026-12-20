@@ -1,4 +1,22 @@
-export const GAMES = [];
+export const GAMES = [{
+  id: 'tap',
+  slug: 'quick-tap',
+  title: 'Quick Tap',
+  icon: '🎯',
+  category: 'reflex',
+  mood: 'challenge',
+  tagline: 'Tap the target as many times as you can before the 60-second timer runs out.',
+  description: 'Take a one-minute break with quick, free browser mini-games. Test your reflexes, memory, and number skills with MinuteRush.',
+  intro: 'Tap the target as many times as you can in 60 seconds.',
+  timing: 'countdown',
+  durations: null,
+  defaultDuration: null,
+  modes: ['normal'],
+  score: { direction: 'higher', unit: 'points', tiers: null },
+  scoreVersion: 1,
+  order: 1,
+  data: []
+}];
 
 export function validateRegistry(games) {
   const errors = [];
@@ -28,10 +46,11 @@ export function validateRegistry(games) {
     if (!['challenge','focus','chill'].includes(game.mood)) errors.push(`${at}: invalid mood`);
     if (!['countdown','elapsed','untimed'].includes(game.timing)) errors.push(`${at}: invalid timing`);
     const countdown = game.timing === 'countdown';
-    if (countdown !== (Array.isArray(game.durations) && game.durations.length > 0)) errors.push(`${at}: durations do not match timing`);
-    if (countdown) {
-      if (new Set(game.durations).size !== game.durations.length || game.durations.some(n => ![15,30,60].includes(n))) errors.push(`${at}: invalid durations`);
-      if (!game.durations.includes(game.defaultDuration)) errors.push(`${at}: invalid defaultDuration`);
+    const legacyCountdown = countdown && ['tap','memory','number'].includes(game.id) && game.durations === null && game.defaultDuration === null;
+    if (!legacyCountdown && countdown !== (Array.isArray(game.durations) && game.durations.length > 0)) errors.push(`${at}: durations do not match timing`);
+    if (countdown && !legacyCountdown) {
+      if (!Array.isArray(game.durations) || !game.durations.length || new Set(game.durations).size !== game.durations.length || game.durations.some(n => ![15,30,60].includes(n))) errors.push(`${at}: invalid durations`);
+      if (!Array.isArray(game.durations) || !game.durations.includes(game.defaultDuration)) errors.push(`${at}: invalid defaultDuration`);
     } else if (game.durations !== null || game.defaultDuration !== null) errors.push(`${at}: non-countdown duration must be null`);
     if (!Array.isArray(game.modes) || !game.modes.length || new Set(game.modes).size !== game.modes.length || game.modes.some(n => !['normal','daily','zen'].includes(n))) errors.push(`${at}: invalid modes`);
     if (game.score !== null) {

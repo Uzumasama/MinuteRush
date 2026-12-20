@@ -4,6 +4,11 @@ import { readdir } from 'node:fs/promises';
 import { GAMES, validateRegistry } from '../js/registry.mjs';
 
 test('registry is valid', () => assert.deepEqual(validateRegistry(GAMES), []));
+test('only legacy countdown games may omit duration choices', () => {
+  const legacy = GAMES[0];
+  assert.deepEqual(validateRegistry([legacy]), []);
+  assert.ok(validateRegistry([{ ...legacy, id:'new-game' }]).some(message => message.includes('durations do not match timing')));
+});
 test('registry rejects duplicate IDs and invalid durations', () => {
   const entry = { id:'tap', slug:'quick-tap', title:'Quick Tap', icon:'🎯', category:'reflex', mood:'challenge', tagline:'Tap quickly', description:'Tap the target during a short round and try to score more points than you did in the previous round.', intro:'Get ready to tap.', timing:'countdown', durations:[60], defaultDuration:60, modes:['normal'], score:{direction:'higher', unit:'points', tiers:[10,20,30]}, scoreVersion:1, order:1, data:[] };
   assert.deepEqual(validateRegistry([entry]), []);

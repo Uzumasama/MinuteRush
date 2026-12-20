@@ -2,6 +2,9 @@ import { GAMES } from './registry.mjs';
 import { mountRunner } from './core/runner.mjs';
 import { h } from './core/dom.mjs';
 
+// A back-forward cache restore can bring back the DOM after the runner was destroyed.
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+
 const root = document.getElementById('game-root');
 if (root) {
   const game = GAMES.find(entry => entry.slug === root.dataset.slug);

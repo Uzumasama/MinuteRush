@@ -72,7 +72,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - `tests/registry.test.mjs`: validates the registry and dynamically imports every `js/games/*.mjs` in Node (proves no top-level DOM access).
   - Done when: with the empty registry all commands pass and `generate` is idempotent.
 
-- [ ] **T0.5 Port Quick Tap** — Needs: T0.4
+- [x] **T0.5 Port Quick Tap** — Needs: T0.4
   - Implement `js/games/quick-tap.mjs` as **exact parity** with the current behavior (spec section L1). Add registry entry `id:'tap', slug:'quick-tap'`. Existing guide `quick-tap-guide.html` stays; make sure the sitemap generator keeps it.
   - Done when: `/play/quick-tap` plays identically to today and uses the same storage key.
 
@@ -199,3 +199,4 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-2-shared-css-config`: extracted the home CSS verbatim and added site configuration constants.
 - 2026-12-20 — `codex/t0-3-core-modules`: added pure core helpers, a pause-aware scheduler, runner shell, and core tests.
 - 2026-12-20 — `codex/t0-4-tooling`: added the registry, page generator, static checker, local server, and directory test entry point.
+- 2026-12-20 — `codex/t0-5-quick-tap`: ported Quick Tap with its legacy 60-second score key and verified play, replay, and browser history.

@@ -5,7 +5,7 @@ import { isBetter, sanitizeScore } from './score.mjs';
 import { getBest, setBest, incTotalGames } from './storage.mjs';
 
 export function mountRunner(root, game, create, options = {}) {
-  const duration = options.duration ?? game.defaultDuration ?? null;
+  const duration = options.duration ?? game.defaultDuration ?? (game.timing === 'countdown' ? 60 : null);
   const mode = options.mode ?? 'normal';
   const seed = options.seed ?? randomSeed();
   const scheduler = createScheduler();
@@ -20,12 +20,16 @@ export function mountRunner(root, game, create, options = {}) {
   const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Time remaining', 'aria-valuemin': 0, 'aria-valuemax': duration ?? 0, 'aria-valuenow': duration ?? 0 }, progressBar);
   const area = h('div', { class: 'playarea' });
   const announcement = h('p', { id: 'gameAnnouncement', 'aria-live': 'polite' });
-  const startButton = h('button', { class: 'primary', type: 'button' }, 'Start');
-  const backButton = h('button', { class: 'secondary', type: 'button' }, 'Back to games');
+  const startButton = h('button', { class: 'primary', type: 'button' }, duration === 60 ? 'Start 60-second round' : 'Start');
+  const backButton = h('button', { class: 'secondary', type: 'button' }, '← Back to games');
   root.replaceChildren(h('section', { class: 'screen active' },
     h('div', { class: 'game-head' }, title, h('div', { class: 'stats' }, timeCell, scoreCell)),
     progress, area, announcement, h('div', { class: 'controls' }, startButton, backButton)));
-  function ready() { area.replaceChildren(h('p', {}, game.intro)); }
+  function ready() {
+    const legacyReadyTitle = game.id === 'tap' ? 'Ready to test your reflexes?' : game.title;
+    area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), h('p', {}, game.intro));
+    announcement.textContent = `${game.title} selected. Choose ${startButton.textContent} when ready.`;
+  }
   function elapsed() { return (scheduler.elapsed() - roundStartMs) / 1000; }
   function timeLeft() { return duration == null ? null : Math.max(0, duration - elapsed()); }
   function stop() { scheduler.clearAll(); instance?.destroy?.(); instance = null; }
