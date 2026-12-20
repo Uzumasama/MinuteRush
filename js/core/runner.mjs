@@ -22,9 +22,14 @@ export function mountRunner(root, game, create, options = {}) {
   const announcement = h('p', { id: 'gameAnnouncement', 'aria-live': 'polite' });
   const startButton = h('button', { class: 'primary', type: 'button' }, duration === 60 ? 'Start 60-second round' : 'Start');
   const backButton = h('button', { class: 'secondary', type: 'button' }, '← Back to games');
+  const pauseButton = h('button', { class: 'secondary', type: 'button', hidden: true }, 'Pause');
+  const resumeButton = h('button', { class: 'primary', type: 'button' }, 'Resume');
+  const overlay = h('div', { class: 'pause-overlay', hidden: true }, h('h3', {}, 'Paused'), resumeButton);
+  const stage = h('div', { class: 'game-stage' }, area, overlay);
+  let previousFocus = null;
   root.replaceChildren(h('section', { class: 'screen active' },
     h('div', { class: 'game-head' }, title, h('div', { class: 'stats' }, timeCell, scoreCell)),
-    progress, area, announcement, h('div', { class: 'controls' }, startButton, backButton)));
+    progress, stage, announcement, h('div', { class: 'controls' }, startButton, pauseButton, backButton)));
   function ready() {
     const legacyReadyTitle = { tap: 'Ready to test your reflexes?', memory: 'Train your memory', number: 'Put your focus to the test' }[game.id] ?? game.title;
     area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), h('p', {}, game.intro));
@@ -37,6 +42,7 @@ export function mountRunner(root, game, create, options = {}) {
     if (state !== 'running') return;
     const finalScore = sanitizeScore(result.score ?? score);
     state = 'finished';
+    pauseButton.hidden = true;
     stop();
     const previous = game.score ? getBest(game.id, game.scoreVersion, duration) : 0;
     const isBest = game.score && !result.failed && finalScore != null && isBetter(game.score.direction, finalScore, previous || null);
@@ -50,7 +56,7 @@ export function mountRunner(root, game, create, options = {}) {
   }
   function start() {
     if (state !== 'ready' && state !== 'finished') return;
-    stop(); state = 'running'; score = 0; roundStartMs = scheduler.elapsed();
+    stop(); scheduler.resume(); pauseButton.hidden = false; state = 'running'; score = 0; roundStartMs = scheduler.elapsed();
     scoreValue.textContent = '0'; timeValue.textContent = String(duration ?? 0);
     progressBar.style.width = '100%'; progress.setAttribute('aria-valuenow', String(duration ?? 0));
     startButton.disabled = true; startButton.textContent = 'Round in progress…';
@@ -80,9 +86,43 @@ export function mountRunner(root, game, create, options = {}) {
       } else timeValue.textContent = String(Math.floor(elapsed()));
     });
   }
-  function pause() { if (state === 'running') { state = 'paused'; scheduler.pause(); instance?.pause?.(); } }
-  function resume() { if (state === 'paused') { state = 'running'; scheduler.resume(); instance?.resume?.(); } }
-  function destroy() { if (state === 'destroyed') return; state = 'destroyed'; stop(); root.replaceChildren(); }
+  function pause() {
+    if (state !== 'running') return;
+    state = 'paused'; scheduler.pause(); instance?.pause?.();
+    previousFocus = document.activeElement;
+    area.inert = true; overlay.hidden = false; pauseButton.hidden = true;
+    announcement.textContent = 'Paused. Choose Resume when ready.';
+    resumeButton.focus({ preventScroll: true });
+  }
+  function resume() {
+    if (state !== 'paused' || document.hidden) return;
+    state = 'running'; scheduler.resume(); instance?.resume?.();
+    area.inert = false; overlay.hidden = true; pauseButton.hidden = false;
+    announcement.textContent = 'Round resumed.';
+    (previousFocus?.isConnected && !previousFocus.disabled ? previousFocus : pauseButton).focus({ preventScroll: true });
+  }
+  function onVisibility() { if (document.hidden) pause(); }
+  function onKey(event) {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isTrusted === false) return;
+    if (event.key === 'Escape' || event.key.toLowerCase() === 'p') {
+      if (state !== 'running' && state !== 'paused') return;
+      event.preventDefault();
+      if (state === 'running') pause(); else resume();
+    }
+  }
+  function destroy() {
+    if (state === 'destroyed') return;
+    state = 'destroyed'; stop();
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', pause);
+    document.removeEventListener('keydown', onKey);
+    root.replaceChildren();
+  }
+  pauseButton.addEventListener('click', pause);
+  resumeButton.addEventListener('click', resume);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', pause);
+  document.addEventListener('keydown', onKey);
   startButton.addEventListener('click', start);
   backButton.addEventListener('click', () => { destroy(); options.onBack?.(); });
   ready();

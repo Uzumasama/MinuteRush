@@ -77,3 +77,28 @@ test('calendar day math ignores DST length', () => {
   assert.equal(daysSinceEpoch(after) - daysSinceEpoch(before), 2);
   assert.match(localDateKey(before), /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('repeated scheduler pauses preserve delayed work without leaking jobs', () => {
+  let clock = 0, pending = [];
+  const scheduler = createScheduler({ now: () => clock, raf: fn => pending.push(fn) });
+  let fired = 0;
+  scheduler.after(900, () => fired++);
+  const step = ms => { clock += ms; const batch = pending; pending = []; batch.forEach(fn => fn()); };
+  step(300);
+  for (let i = 0; i < 3; i++) {
+    scheduler.pause(); step(60000);
+    assert.equal(fired, 0);
+    assert.equal(scheduler.activeCount, 1);
+    scheduler.resume(); step(100);
+  }
+  step(299); assert.equal(fired, 0);
+  step(1); assert.equal(fired, 1);
+  assert.equal(scheduler.activeCount, 0);
+  assert.equal(scheduler.elapsed(), 900);
+  scheduler.every(100, () => fired++);
+  scheduler.frame(() => {});
+  scheduler.pause(); scheduler.clearAll();
+  assert.equal(scheduler.activeCount, 0);
+  scheduler.resume(); step(1000);
+  assert.equal(fired, 1);
+});

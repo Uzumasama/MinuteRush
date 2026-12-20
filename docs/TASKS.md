@@ -90,7 +90,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
 
 ## Phase 1 — Platform features (make the site fit short, interrupted breaks)
 
-- [ ] **T1.1 Pause and auto-pause** — Needs: T0.8
+- [x] **T1.1 Pause and auto-pause** — Needs: T0.8
   - Pause button in the lower control row; overlay "Paused" with a big Resume button; keys `P`/`Escape`. Auto-pause on `visibilitychange` (hidden) and `pagehide`; **never** auto-resume. Core timer, scheduler and the game's `pause()/resume()` all freeze. Back button while paused works.
   - Done when: lock-screen/tab-switch during a round never costs time; no timers leak (verify via the scheduler's active-count in a test).
 
@@ -204,3 +204,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-7-number-rush`: ported five-number rounds with deterministic shuffling and verified scores, results, and the legacy record in Chrome.
 
 - 2026-12-20 — `codex/t0-8-home-registry`: connected generated home cards and guide links; automated checks and browser parity audit pass; three completed rounds raised total 3 → 6 while legacy bests stayed 4/3/4.
+
+- 2026-12-20 — `codex/t1-1-pause`: added pause overlay, keyboard shortcuts and automatic pause; scheduler and browser checks pass.
