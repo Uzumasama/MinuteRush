@@ -1,3 +1,6 @@
+import { recordStreak } from './streak.mjs';
+import { resultText, shareResult } from './share.mjs';
+import { SITE_URL } from '../config.mjs';
 import { h } from './dom.mjs';
 import { createScheduler } from './scheduler.mjs';
 import { mulberry32, randomSeed, subRng } from './rng.mjs';
@@ -72,6 +75,7 @@ export function mountRunner(root, game, create, options = {}) {
     const isBest = game.score && valid && isBetter(game.score.direction, finalScore, previous);
     if (isBest) setBest(game.id, finalScore, game.scoreVersion, duration);
     incTotalGames();
+    if (mode === 'normal' || mode === 'daily') recordStreak();
     const heading = h('h3', { class: 'result', tabindex: '-1' }, game.score ? (valid ? "Time's up!" : 'Round finished') : 'Round complete!');
     const content = [heading];
     if (game.score) {
@@ -84,6 +88,12 @@ export function mountRunner(root, game, create, options = {}) {
     } else content.push(h('p', {}, 'Thanks for taking a moment to play.'));
     if (duration != null) content.push(h('p', {}, `${duration} s`));
     if (typeof result.detail === 'string') content.push(h('p', {}, result.detail));
+    const shareArea = h('div');
+    const shareButton = h('button', { class:'secondary', type:'button', onClick() {
+      const tier = valid ? tierFor(finalScore, game.score, duration, game.defaultDuration) : 0;
+      shareResult(resultText(game, valid ? finalScore : null, tier, `${SITE_URL}/play/${game.slug}`), shareArea);
+    } }, 'Share result');
+    content.push(shareButton, shareArea);
     area.replaceChildren(...content);
     const next = options.nextGame;
     nextButton.hidden = !next;

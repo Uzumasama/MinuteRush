@@ -1,16 +1,17 @@
+import { currentStreak } from './core/streak.mjs';
 import { GAMES } from './registry.mjs';
 import { getBest, getTotalGames } from './core/storage.mjs';
 
 function refresh() {
-  let total = 0;
+
   for (const game of GAMES) {
     const best = getBest(game.id, game.scoreVersion, game.defaultDuration);
     const element = document.getElementById(`best-${game.id}`);
     if (element) element.textContent = `Personal best: ${best}`;
-    total += best;
+
   }
   document.getElementById('totalGames').textContent = String(getTotalGames());
-  document.getElementById('totalBest').textContent = String(total);
+  document.getElementById('dayStreak').textContent = String(currentStreak());
   const date = new Date();
   // Preserve the original local-midnight rotation until the daily-mode task.
   const days = Math.floor(new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() / 86400000);
