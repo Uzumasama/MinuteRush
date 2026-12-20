@@ -229,3 +229,53 @@ Rules:
 - Correct +1, wrong −1 (min 0); a 300 ms blank, then the next question. During the flash, buttons are disabled and a status text reads "Look…" then "How many?".
 Keyboard: keys 1–4 choose the options in display order.
 Tests: countFor(i, rng) in range per index band; placeDots(n, rng) yields n points in the box with pairwise distance ≥ 11 over 500 seeds and is deterministic; makeOptions(n, rng) has 4 distinct values ≥ 1 including n.
+
+## G9 — Sum Target (T3.4)
+
+Registry: `id:'sum-target'`, `slug:'sum-target'`, `title:'Sum Target'`, `icon:'➕'`, `category:'logic'`, `mood:'focus'`, `timing:'countdown'`,
+`durations:[30,60]`, `defaultDuration:60`, `modes:['normal','daily','zen']`, `score:{direction:'higher',unit:'puzzles',tiers:[5,10,16]}`, `order:12`.
+- `tagline`: "Pick the numbers that add up to the target."
+- `description`: "Tap numbers whose sum matches the target before time runs out. A free quick math puzzle for short breaks."
+- `intro`: "Select numbers that add up exactly to the target. Skip costs 1 point."
+
+Rules:
+- Puzzle `i` from `ctx.subRng('p'+i)`. Band by index: `i < 5`: 5 tiles of 1–9, solution uses 2 tiles; `5 ≤ i < 10`: 6 tiles of 1–12, solution uses 3; `i ≥ 10`: 6 tiles of 1–15, solution uses 3 or 4.
+- Construction: pick the solution tiles' values, `target` = their sum; fill remaining tiles with random values in range; shuffle. Therefore always solvable. Target must be ≤ 40.
+- UI: tiles are buttons (toggle selected, show ✓ when selected). Display "Sum: X / Target: T". When `X === T` → +1 point, next puzzle. When `X > T` → selection clears automatically with "Too high" feedback (no penalty). Buttons: **Clear** and **Skip** (Skip: −1, min 0, next puzzle).
+- Keyboard: tiles are focusable buttons; keys **Backspace** = clear, **S** = skip.
+- Tests: `makePuzzle(i, rng)` — a subset of tiles sums to target (brute force) over 500 seeds and all bands; target ≤ 40; tile ranges per band; deterministic.
+
+## G10 — Stack Tower (T3.5)  *(first canvas game)*
+
+Registry: `id:'stack-tower'`, `slug:'stack-tower'`, `title:'Stack Tower'`, `icon:'🧱'`, `category:'reflex'`, `mood:'challenge'`, `timing:'untimed'`,
+`modes:['normal']`, `score:{direction:'higher',unit:'floors',tiers:[10,20,35]}`, `order:13`.
+- `tagline`: "Time your tap, stack the blocks, build it high."
+- `description`: "Drop sliding blocks onto the tower. Line them up well to keep the tower wide. A free one-tap stacking game."
+- `intro`: "Tap to drop the moving block. Only the part that overlaps stays."
+
+Canvas rules (apply to every canvas game): logical size **320×480**, CSS `width:100%; max-width:360px; aspect-ratio:2/3`, backing store scaled by `min(devicePixelRatio, 2)`, redraw on resize, no external images, `role="img"` + `aria-label` describing the state, a visible HUD (score) outside the canvas, loop via `ctx.frame` only.
+
+Rules:
+- Base block: width 140, height 24. Moving block starts on alternating sides (left, right, left…), same width as the top block, speed `min(360, 120 + 4·floor)` px/s, bounces at the edges.
+- Drop: `overlap = intersection(moving, top)`. `overlap ≤ 0` → game over. Else new top width = overlap; floor +1, score = floors.
+- **Perfect** (|offset| ≤ 3 px): snap to the top block, keep its width, show "Perfect!". After **5 perfects in a row**, regain +6 px width (max 140).
+- Camera: keep the top block at ~60 % of the canvas height (instant offset when `reducedMotion`, eased otherwise).
+- End: `finish({score: floors, detail: 'best streak of perfects <n>'})`.
+- Input: `pointerdown` on the canvas; Space/Enter. Announce every 5 floors.
+- Tests: `dropBlock(top, moving)` → `{overlap, perfect, gameOver}` for no overlap, partial, perfect and ±3/±4 px offsets; `speedFor(floor)`; width regain rule.
+
+## G13 — Mini Sudoku 4×4 (T4.1)  *(first `elapsed` game)*
+
+Registry: `id:'mini-sudoku'`, `slug:'mini-sudoku'`, `title:'Mini Sudoku'`, `icon:'🧩'`, `category:'logic'`, `mood:'focus'`, `timing:'elapsed'`,
+`modes:['normal','daily','zen']`, `score:{direction:'lower',unit:'s',tiers:[120,75,40]}`, `order:14`.
+- `tagline`: "A 4×4 Sudoku you can finish on a short break."
+- `description`: "Solve a small 4×4 Sudoku in a minute or two. Fresh puzzles every round, plus a daily puzzle. Free in your browser."
+- `intro`: "Fill the grid so every row, column and 2×2 box has 1–4 once."
+
+Rules:
+- Puzzle from `ctx.subRng('puzzle')`: `generateSolved(rng)` by randomized backtracking, then `makePuzzle(rng, givens = 7)`: visit cells in shuffled order, remove a cell only if `countSolutions(grid, 2) === 1`; stop at 7 givens (or when no more cells can be removed).
+- UI: 4×4 grid, bold borders around the 2×2 boxes, given cells locked. Select a cell, then a number pad **1 2 3 4 / ⌫** (≥ 48 px). Conflicts (duplicate in row/col/box) are marked with a ⚠ icon + `aria-invalid`, not only color. HUD shows elapsed time (core count-up). **zen**: timer hidden, not recorded.
+- Done when the grid is full and valid → `finish({score: elapsedSeconds (integer, ≥ 1)})`. No hints.
+- Keyboard: arrow keys move the selection, **1–4** enter, **Backspace/Delete** erase.
+- Tests: `generateSolved` valid for 50 seeds; `makePuzzle` has exactly one solution and its solution equals the generated grid for 50 seeds; given count = 7; deterministic; `isValidGrid`; `conflicts(grid)`.
+
