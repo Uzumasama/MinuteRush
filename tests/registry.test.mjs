@@ -5,7 +5,7 @@ import { GAMES, validateRegistry } from '../js/registry.mjs';
 
 test('registry is valid', () => assert.deepEqual(validateRegistry(GAMES), []));
 test('only legacy countdown games may omit duration choices', () => {
-  const legacy = GAMES[0];
+  const legacy = { ...GAMES[0], durations: null, defaultDuration: null };
   assert.deepEqual(validateRegistry([legacy]), []);
   assert.ok(validateRegistry([{ ...legacy, id:'new-game' }]).some(message => message.includes('durations do not match timing')));
 });

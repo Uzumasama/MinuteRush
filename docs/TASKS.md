@@ -94,7 +94,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Pause button in the lower control row; overlay "Paused" with a big Resume button; keys `P`/`Escape`. Auto-pause on `visibilitychange` (hidden) and `pagehide`; **never** auto-resume. Core timer, scheduler and the game's `pause()/resume()` all freeze. Back button while paused works.
   - Done when: lock-screen/tab-switch during a round never costs time; no timers leak (verify via the scheduler's active-count in a test).
 
-- [ ] **T1.2 Duration choice 15/30/60 s** — Needs: T1.1
+- [x] **T1.2 Duration choice 15/30/60 s** — Needs: T1.1
   - Add `durations:[15,30,60], defaultDuration:60` to `tap`, `memory`, `number`. Ready screen shows a segmented control (only for games with `durations`), remembers the last choice per game in `minuterush-settings`, `?d=` pre-selects. Best keys per AGENTS §6 (60 s keeps the legacy key). HUD/progress use the chosen duration. Result shows "30 s".
   - Done when: three durations record separate bests; 60 s record equals the legacy value.
 
@@ -206,3 +206,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-8-home-registry`: connected generated home cards and guide links; automated checks and browser parity audit pass; three completed rounds raised total 3 → 6 while legacy bests stayed 4/3/4.
 
 - 2026-12-20 — `codex/t1-1-pause`: added pause overlay, keyboard shortcuts and automatic pause; scheduler and browser checks pass.
+
+- 2026-12-20 — `codex/t1-2-duration`: added duration choices, per-game preferences and separate records; verified a 15-second round in browser.
