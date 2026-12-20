@@ -45,7 +45,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Create `404.html` in the site style, `<meta name="robots" content="noindex">`, a link back to `/`. (`wrangler.jsonc` already uses `404-page`.)
   - Done when: only those two files changed; existing pages untouched.
 
-- [ ] **T0.2 Extract shared CSS and config** — Needs: T0.1
+- [x] **T0.2 Extract shared CSS and config** — Needs: T0.1
   - Move the `<style>` block of `index.html` **verbatim** into `css/site.css`; link it with `<link rel="stylesheet" href="/css/site.css">`. Do not edit guide pages.
   - Create `js/config.mjs` exporting `SITE_URL` (value currently used in `index.html` canonical, without trailing slash) and `SITE_NAME = 'MinuteRush'`.
   - Done when: home page looks and behaves exactly as before.
@@ -196,3 +196,4 @@ Errors (exit 1):
 ## Log
 
 - 2026-12-20 — `codex/t0-1-hygiene`: verified `.assetsignore` and added a styled, noindex 404 page.
+- 2026-12-20 — `codex/t0-2-shared-css-config`: extracted the home CSS verbatim and added site configuration constants.
