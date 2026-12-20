@@ -98,7 +98,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Add `durations:[15,30,60], defaultDuration:60` to `tap`, `memory`, `number`. Ready screen shows a segmented control (only for games with `durations`), remembers the last choice per game in `minuterush-settings`, `?d=` pre-selects. Best keys per AGENTS §6 (60 s keeps the legacy key). HUD/progress use the chosen duration. Result shows "30 s".
   - Done when: three durations record separate bests; 60 s record equals the legacy value.
 
-- [ ] **T1.3 Result screen v2** — Needs: T1.2
+- [x] **T1.3 Result screen v2** — Needs: T1.2
   - Result shows score + unit, previous best, "New best!" when better (`isBetter`), tier badge (🥉🥈🥇 **with text** "Bronze/Silver/Gold") when the game has `tiers`, `failed` handling, buttons: **Play again** (primary), **Next game** (suggest: next game by `order` with the same `mood` other than the current one; fallback: next by order), **Back to games**. Games with `score:null` show a completion message instead. Move focus to the result heading and announce it.
   - Done when: works for higher and lower directions (tested with `score.mjs` unit tests).
 
@@ -208,3 +208,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t1-1-pause`: added pause overlay, keyboard shortcuts and automatic pause; scheduler and browser checks pass.
 
 - 2026-12-20 — `codex/t1-2-duration`: added duration choices, per-game preferences and separate records; verified a 15-second round in browser.
+
+- 2026-12-20 — `codex/t1-3-results`: added result details, tiers, focus and next-game navigation; 18 tests pass.
