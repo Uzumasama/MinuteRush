@@ -93,3 +93,7 @@ footer{border-top:1px solid #292e49;color:#8e96b5;text-align:center;font-size:.8
  .number-btn{padding:8px 4px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+.game-stage{position:relative}
+.pause-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:1}
+.pause-overlay button{min-width:160px;min-height:48px;touch-action:manipulation}
