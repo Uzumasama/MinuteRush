@@ -46,7 +46,8 @@ if (home.includes(start) && home.includes(end)) {
   await writeIfChanged('index.html', home);
 } else console.log('Game card markers absent; leaving index.html unchanged.');
 const sitemap = await read('sitemap.xml');
-const staticUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).filter(url => !/\/play\/|-(?:guide)$/.test(new URL(url).pathname) || !GAMES.some(game => url.endsWith(`/${game.slug}-guide`)));
+const staticUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).filter(url =>
+  !GAMES.some(game => url === `${SITE_URL}/play/${game.slug}` || url === `${SITE_URL}/${game.slug}-guide`));
 for (const game of GAMES) {
   staticUrls.push(`${SITE_URL}/play/${game.slug}`, `${SITE_URL}/${game.slug}-guide`);
 }

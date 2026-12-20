@@ -76,7 +76,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Implement `js/games/quick-tap.mjs` as **exact parity** with the current behavior (spec section L1). Add registry entry `id:'tap', slug:'quick-tap'`. Existing guide `quick-tap-guide.html` stays; make sure the sitemap generator keeps it.
   - Done when: `/play/quick-tap` plays identically to today and uses the same storage key.
 
-- [ ] **T0.6 Port Memory Grid** — Needs: T0.5 — parity with spec L2. `id:'memory', slug:'memory-grid'`.
+- [x] **T0.6 Port Memory Grid** — Needs: T0.5 — parity with spec L2. `id:'memory', slug:'memory-grid'`.
 
 - [ ] **T0.7 Port Number Rush** — Needs: T0.6 — parity with spec L3. `id:'number', slug:'number-rush'`.
 
@@ -200,3 +200,4 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-3-core-modules`: added pure core helpers, a pause-aware scheduler, runner shell, and core tests.
 - 2026-12-20 — `codex/t0-4-tooling`: added the registry, page generator, static checker, local server, and directory test entry point.
 - 2026-12-20 — `codex/t0-5-quick-tap`: ported Quick Tap with its legacy 60-second score key and verified play, replay, and browser history.
+- 2026-12-20 — `codex/t0-6-memory-grid`: ported the legacy tile rounds, fixed sitemap generation with multiple games, and verified scoring in Chromium.
