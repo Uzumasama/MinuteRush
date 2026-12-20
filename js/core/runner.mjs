@@ -2,16 +2,22 @@ import { h } from './dom.mjs';
 import { createScheduler } from './scheduler.mjs';
 import { mulberry32, randomSeed, subRng } from './rng.mjs';
 import { isBetter, sanitizeScore } from './score.mjs';
-import { getBest, setBest, incTotalGames } from './storage.mjs';
+import { getBest, setBest, incTotalGames, readJSON, writeJSON } from './storage.mjs';
 
 export function mountRunner(root, game, create, options = {}) {
-  const duration = options.duration ?? game.defaultDuration ?? (game.timing === 'countdown' ? 60 : null);
+  const settings = readJSON('minuterush-settings', value => value && typeof value === 'object' && !Array.isArray(value), {});
+  const allowed = game.durations ?? [];
+  const requested = options.duration ?? null;
+  const remembered = settings.lastDuration?.[game.id];
+  let duration = allowed.includes(requested) ? requested : allowed.includes(remembered) ? remembered : game.defaultDuration;
+
   const mode = options.mode ?? 'normal';
   const seed = options.seed ?? randomSeed();
   const scheduler = createScheduler();
   let state = 'ready', instance = null, score = 0, roundStartMs = 0;
   const title = h('h2', {}, game.title);
   const timeValue = h('strong', {}, duration == null ? '0' : String(duration));
+  const introText = h('p', {}, game.intro.replace('60 seconds', `${duration} seconds`));
   const scoreValue = h('strong', {}, '0');
   const scoreLabel = h('span', {}, 'Score');
   const timeCell = h('div', { class: 'stat' }, h('span', {}, 'Time'), timeValue);
@@ -20,19 +26,35 @@ export function mountRunner(root, game, create, options = {}) {
   const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Time remaining', 'aria-valuemin': 0, 'aria-valuemax': duration ?? 0, 'aria-valuenow': duration ?? 0 }, progressBar);
   const area = h('div', { class: 'playarea' });
   const announcement = h('p', { id: 'gameAnnouncement', 'aria-live': 'polite' });
-  const startButton = h('button', { class: 'primary', type: 'button' }, duration === 60 ? 'Start 60-second round' : 'Start');
+  const startButton = h('button', { class: 'primary', type: 'button' }, duration ? `Start ${duration}-second round` : 'Start');
   const backButton = h('button', { class: 'secondary', type: 'button' }, '← Back to games');
   const pauseButton = h('button', { class: 'secondary', type: 'button', hidden: true }, 'Pause');
   const resumeButton = h('button', { class: 'primary', type: 'button' }, 'Resume');
   const overlay = h('div', { class: 'pause-overlay', hidden: true }, h('h3', {}, 'Paused'), resumeButton);
   const stage = h('div', { class: 'game-stage' }, area, overlay);
   let previousFocus = null;
+  const durationControls = h('div', { class: 'duration-controls', role: 'group', 'aria-label': 'Round duration', hidden: !allowed.length });
+  const durationButtons = allowed.map(seconds => h('button', {
+    type: 'button', class: 'secondary', 'aria-pressed': String(seconds === duration),
+    onClick() {
+      if (state !== 'ready') return;
+      duration = seconds;
+      introText.textContent = game.intro.replace('60 seconds', `${duration} seconds`);
+      durationButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(allowed[index] === duration)));
+      timeValue.textContent = String(duration);
+      progress.setAttribute('aria-valuemax', String(duration));
+      progress.setAttribute('aria-valuenow', String(duration));
+      startButton.textContent = `Start ${duration}-second round`;
+    }
+  }, `${seconds} s`));
+  durationControls.append(...durationButtons);
+
   root.replaceChildren(h('section', { class: 'screen active' },
     h('div', { class: 'game-head' }, title, h('div', { class: 'stats' }, timeCell, scoreCell)),
-    progress, stage, announcement, h('div', { class: 'controls' }, startButton, pauseButton, backButton)));
+    progress, durationControls, stage, announcement, h('div', { class: 'controls' }, startButton, pauseButton, backButton)));
   function ready() {
     const legacyReadyTitle = { tap: 'Ready to test your reflexes?', memory: 'Train your memory', number: 'Put your focus to the test' }[game.id] ?? game.title;
-    area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), h('p', {}, game.intro));
+    area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), introText);
     announcement.textContent = `${game.title} selected. Choose ${startButton.textContent} when ready.`;
   }
   function elapsed() { return (scheduler.elapsed() - roundStartMs) / 1000; }
@@ -50,6 +72,7 @@ export function mountRunner(root, game, create, options = {}) {
     incTotalGames();
     area.replaceChildren(h('div', { class: 'result' }, "Time's up!"),
       h('h3', {}, `Your score: ${finalScore ?? 0}`),
+      h('p', {}, duration == null ? '' : `${duration} s`),
       h('p', {}, isBest ? 'New personal best! You beat your previous high score.' : 'Keep practicing and see if you can beat your personal best.'));
     announcement.textContent = `Round complete. Your ${game.title} score is ${finalScore ?? 0}.${isBest ? ' New personal best!' : ''}`;
     startButton.disabled = false; startButton.textContent = 'Play again';
@@ -60,6 +83,11 @@ export function mountRunner(root, game, create, options = {}) {
     scoreValue.textContent = '0'; timeValue.textContent = String(duration ?? 0);
     progressBar.style.width = '100%'; progress.setAttribute('aria-valuenow', String(duration ?? 0));
     startButton.disabled = true; startButton.textContent = 'Round in progress…';
+    durationControls.hidden = true;
+    if (allowed.length) {
+      const latest = readJSON('minuterush-settings', value => value && typeof value === 'object' && !Array.isArray(value), {});
+      writeJSON('minuterush-settings', { ...latest, lastDuration: { ...latest.lastDuration, [game.id]: duration } });
+    }
     area.replaceChildren();
     announcement.textContent = `${game.title} round started.${duration ? ` You have ${duration} seconds.` : ''}`;
     const rng = mulberry32(seed);

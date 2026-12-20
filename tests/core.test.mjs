@@ -102,3 +102,15 @@ test('repeated scheduler pauses preserve delayed work without leaking jobs', () 
   scheduler.resume(); step(1000);
   assert.equal(fired, 1);
 });
+
+test('duration records stay separate and 60 seconds retains the legacy record', () => {
+  const data = new Map([['minuterush-best-tap', '42']]);
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  setBest('tap', 10, 1, 15, storage);
+  setBest('tap', 20, 1, 30, storage);
+  assert.equal(getBest('tap', 1, 15, storage), 10);
+  assert.equal(getBest('tap', 1, 30, storage), 20);
+  assert.equal(getBest('tap', 1, 60, storage), 42);
+  setBest('tap', 50, 1, 60, storage);
+  assert.equal(data.get('minuterush-best-tap'), '50');
+});
