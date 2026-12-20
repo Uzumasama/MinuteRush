@@ -1,8 +1,8 @@
 import { h } from './dom.mjs';
 import { createScheduler } from './scheduler.mjs';
 import { mulberry32, randomSeed, subRng } from './rng.mjs';
-import { isBetter, sanitizeScore } from './score.mjs';
-import { getBest, setBest, incTotalGames, readJSON, writeJSON } from './storage.mjs';
+import { isBetter, sanitizeScore, tierFor } from './score.mjs';
+import { getBest, setBest, incTotalGames, readJSON, writeJSON, readInt, bestKey } from './storage.mjs';
 
 export function mountRunner(root, game, create, options = {}) {
   const settings = readJSON('minuterush-settings', value => value && typeof value === 'object' && !Array.isArray(value), {});
@@ -28,6 +28,7 @@ export function mountRunner(root, game, create, options = {}) {
   const announcement = h('p', { id: 'gameAnnouncement', 'aria-live': 'polite' });
   const startButton = h('button', { class: 'primary', type: 'button' }, duration ? `Start ${duration}-second round` : 'Start');
   const backButton = h('button', { class: 'secondary', type: 'button' }, '← Back to games');
+  const nextButton = h('a', { class: 'secondary', hidden: true }, 'Next game');
   const pauseButton = h('button', { class: 'secondary', type: 'button', hidden: true }, 'Pause');
   const resumeButton = h('button', { class: 'primary', type: 'button' }, 'Resume');
   const overlay = h('div', { class: 'pause-overlay', hidden: true }, h('h3', {}, 'Paused'), resumeButton);
@@ -51,7 +52,7 @@ export function mountRunner(root, game, create, options = {}) {
 
   root.replaceChildren(h('section', { class: 'screen active' },
     h('div', { class: 'game-head' }, title, h('div', { class: 'stats' }, timeCell, scoreCell)),
-    progress, durationControls, stage, announcement, h('div', { class: 'controls' }, startButton, pauseButton, backButton)));
+    progress, durationControls, stage, announcement, h('div', { class: 'controls' }, startButton, pauseButton, nextButton, backButton)));
   function ready() {
     const legacyReadyTitle = { tap: 'Ready to test your reflexes?', memory: 'Train your memory', number: 'Put your focus to the test' }[game.id] ?? game.title;
     area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), introText);
@@ -66,23 +67,39 @@ export function mountRunner(root, game, create, options = {}) {
     state = 'finished';
     pauseButton.hidden = true;
     stop();
-    const previous = game.score ? getBest(game.id, game.scoreVersion, duration) : 0;
-    const isBest = game.score && !result.failed && finalScore != null && isBetter(game.score.direction, finalScore, previous || null);
+    const previous = game.score ? readInt(bestKey(game.id, game.scoreVersion, duration), null) : null;
+    const valid = finalScore != null && !result.failed;
+    const isBest = game.score && valid && isBetter(game.score.direction, finalScore, previous);
     if (isBest) setBest(game.id, finalScore, game.scoreVersion, duration);
     incTotalGames();
-    area.replaceChildren(h('div', { class: 'result' }, "Time's up!"),
-      h('h3', {}, `Your score: ${finalScore ?? 0}`),
-      h('p', {}, duration == null ? '' : `${duration} s`),
-      h('p', {}, isBest ? 'New personal best! You beat your previous high score.' : 'Keep practicing and see if you can beat your personal best.'));
-    announcement.textContent = `Round complete. Your ${game.title} score is ${finalScore ?? 0}.${isBest ? ' New personal best!' : ''}`;
+    const heading = h('h3', { class: 'result', tabindex: '-1' }, game.score ? (valid ? "Time's up!" : 'Round finished') : 'Round complete!');
+    const content = [heading];
+    if (game.score) {
+      content.push(h('p', {}, `Your score: ${finalScore ?? '—'} ${game.score.unit}`));
+      content.push(h('p', {}, `Previous best: ${previous == null ? '—' : `${previous} ${game.score.unit}`}`));
+      if (isBest) content.push(h('p', {}, 'New best!'));
+      if (!valid) content.push(h('p', {}, 'This result was not recorded as a best.'));
+      const tier = valid ? tierFor(finalScore, game.score, duration, game.defaultDuration) : 0;
+      if (tier) content.push(h('p', { class: 'tier-badge' }, ['', '🥉 Bronze', '🥈 Silver', '🥇 Gold'][tier]));
+    } else content.push(h('p', {}, 'Thanks for taking a moment to play.'));
+    if (duration != null) content.push(h('p', {}, `${duration} s`));
+    if (typeof result.detail === 'string') content.push(h('p', {}, result.detail));
+    area.replaceChildren(...content);
+    const next = options.nextGame;
+    nextButton.hidden = !next;
+    if (next) nextButton.href = `/play/${next.slug}`;
+    announcement.textContent = game.score ? `Round complete. Your ${game.title} score is ${finalScore ?? 'unavailable'} ${game.score.unit}.${isBest ? ' New best!' : ''}` : 'Round complete!';
     startButton.disabled = false; startButton.textContent = 'Play again';
+    heading.focus({ preventScroll: true });
   }
+
   function start() {
     if (state !== 'ready' && state !== 'finished') return;
     stop(); scheduler.resume(); pauseButton.hidden = false; state = 'running'; score = 0; roundStartMs = scheduler.elapsed();
     scoreValue.textContent = '0'; timeValue.textContent = String(duration ?? 0);
     progressBar.style.width = '100%'; progress.setAttribute('aria-valuenow', String(duration ?? 0));
     startButton.disabled = true; startButton.textContent = 'Round in progress…';
+    nextButton.hidden = true;
     durationControls.hidden = true;
     if (allowed.length) {
       const latest = readJSON('minuterush-settings', value => value && typeof value === 'object' && !Array.isArray(value), {});

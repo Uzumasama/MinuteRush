@@ -12,3 +12,10 @@ export function tierFor(score, scoreMeta, duration = null, defaultDuration = nul
 export function sanitizeScore(value) {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 99999 ? value : null;
 }
+
+export function nextGame(games, current) {
+  const others = games.filter(game => game.id !== current.id).sort((a, b) => a.order - b.order);
+  const sameMood = others.filter(game => game.mood === current.mood);
+  const candidates = sameMood.length ? sameMood : others;
+  return candidates.find(game => game.order > current.order) ?? candidates[0] ?? null;
+}
