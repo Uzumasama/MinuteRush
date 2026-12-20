@@ -40,7 +40,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
 
 ## Phase 0 — Foundation (no new features, no visible change for players)
 
-- [ ] **T0.1 Hygiene** — Needs: none
+- [x] **T0.1 Hygiene** — Needs: none
   - `.assetsignore` already received `AGENTS.md`, `README.md`, `docs/`, `scripts/`, `tests/` in the bootstrap commit that added these docs. Verify the lines are present (add any that are missing); do not duplicate them.
   - Create `404.html` in the site style, `<meta name="robots" content="noindex">`, a link back to `/`. (`wrangler.jsonc` already uses `404-page`.)
   - Done when: only those two files changed; existing pages untouched.
@@ -192,3 +192,7 @@ Errors (exit 1):
 2. In `js/games/**` and `js/data/**`: none of the forbidden tokens of AGENTS §4.3. In all of `js/**`: `localStorage` only inside `js/core/storage.mjs`; no `innerHTML|outerHTML|insertAdjacentHTML|document.write|eval(|new Function`.
 3. No external resources: any `src=`/`href=`/`url(`/`import` pointing to `http(s)://` or `//` except `<link rel="canonical">`, `og:url`, `og:image`, JSON-LD values, `sitemap.xml`, and `http://www.w3.org/2000/svg`.
 4. Every `.html` page: `lang`, `<title>` (≤ 65 chars), meta description (70–160), canonical equ
+
+## Log
+
+- 2026-12-20 — `codex/t0-1-hygiene`: verified `.assetsignore` and added a styled, noindex 404 page.
