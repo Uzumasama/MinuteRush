@@ -102,7 +102,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
   - Result shows score + unit, previous best, "New best!" when better (`isBetter`), tier badge (🥉🥈🥇 **with text** "Bronze/Silver/Gold") when the game has `tiers`, `failed` handling, buttons: **Play again** (primary), **Next game** (suggest: next game by `order` with the same `mood` other than the current one; fallback: next by order), **Back to games**. Games with `score:null` show a completion message instead. Move focus to the result heading and announce it.
   - Done when: works for higher and lower directions (tested with `score.mjs` unit tests).
 
-- [ ] **T1.4 Share result + streak** — Needs: T1.3
+- [x] **T1.4 Share result + streak** — Needs: T1.3
   - `core/share.mjs`: text `MinuteRush ⚡ <Title> — <score> <unit> <tier emoji>\n<url>` (omit score line parts that do not exist). Try `navigator.share` (must be called in the click handler), else `navigator.clipboard.writeText`, else select a read-only `<textarea>` with "Copy this text". Visible confirmation text "Copied!".
   - Streak per AGENTS §6 (`minuterush-streak`); updated when a round finishes in `normal` or `daily` mode (not `zen`). Home dashboard: replace the "Combined best scores" box by **Day streak 🔥 N**; keep "Games played".
   - Update `privacy.html` to mention the new on-device keys in plain words.
@@ -210,3 +210,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t1-2-duration`: added duration choices, per-game preferences and separate records; verified a 15-second round in browser.
 
 - 2026-12-20 — `codex/t1-3-results`: added result details, tiers, focus and next-game navigation; 18 tests pass.
+
+- 2026-12-20 — `codex/t1-4-share-streak`: added optional result sharing, device-local streaks and privacy disclosure; 20 tests pass.
