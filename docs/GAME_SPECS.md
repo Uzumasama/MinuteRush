@@ -279,3 +279,102 @@ Rules:
 - Keyboard: arrow keys move the selection, **1–4** enter, **Backspace/Delete** erase.
 - Tests: `generateSolved` valid for 50 seeds; `makePuzzle` has exactly one solution and its solution equals the generated grid for 50 seeds; given count = 7; deterministic; `isValidGrid`; `conflicts(grid)`.
 
+## G14 — Slide 8 (T4.2)
+
+Registry: `id:'slide-8'`, `slug:'slide-8'`, `title:'Slide 8'`, `icon:'🔲'`, `category:'logic'`, `mood:'focus'`, `timing:'untimed'`,
+`modes:['normal','daily']`, `score:{direction:'lower',unit:'moves',tiers:[80,50,30]}`, `order:15`.
+- `tagline`: "Slide the tiles into order in as few moves as you can."
+- `description`: "A classic 3×3 sliding puzzle. Put the numbers in order with the fewest moves. Free, with a daily puzzle."
+- `intro`: "Tap a tile next to the gap to slide it. Put 1–8 in order."
+
+Rules:
+- Board: array of 9, `0` = blank, solved = `[1,2,3,4,5,6,7,8,0]`. Tap a tile adjacent (orthogonal) to the blank to slide it. HUD: `setHud('Moves', n)`.
+- `shuffleFromSolved(rng, steps = 80)`: random legal blank moves from the solved state, never immediately undoing the previous move; keep going (up to 400 total) until `manhattanSum(board) ≥ 8` and the board is not solved. Uses `ctx.subRng('shuffle')`. A **Restart** button resets to the same start position and move count (not recorded as a new attempt).
+- Solved → `finish({score: moves})`.
+- Keyboard: tiles are buttons; arrow keys slide the tile **into** the blank from that direction.
+- Tests: `isSolvable` true for 200 seeds' boards; boards never solved; `manhattanSum ≥ 8`; deterministic; `isSolvable` is false for a board with two tiles swapped; `legalMoves(board)`.
+
+## G15 — Calm Sort (T4.3)
+
+Registry: `id:'calm-sort'`, `slug:'calm-sort'`, `title:'Calm Sort'`, `icon:'🧪'`, `category:'calm'`, `mood:'chill'`, `timing:'untimed'`,
+`modes:['normal','daily']`, `score:{direction:'lower',unit:'moves',tiers:null}`, `order:16`.
+- `tagline`: "Sort the colored balls into tubes. No timer, no rush."
+- `description`: "A relaxing color-sorting puzzle with no timer. Pour balls between tubes until each tube holds one color. Free."
+- `intro`: "Tap a tube, then another, to pour. Make every tube a single symbol."
+
+Rules:
+- 5 colors/symbols (Okabe–Ito colors with symbols: `#E69F00` ●, `#56B4E9` ▲, `#009E73` ■, `#F0E442` ◆, `#CC79A7` ★), tube capacity 4, **7 tubes** (5 filled, 2 empty). The symbol is always drawn inside the ball.
+- Pour: from tube A to B allowed when A ≠ B, A not empty, B empty or `top(B) === top(A)`, and B has room. Moves all contiguous top balls of the same symbol that fit. Each successful pour = 1 move. Invalid pour → deselect with a small shake (no shake when `reducedMotion`).
+- **Undo** (unlimited; undoing reduces the move counter) and **Restart**. No timer. HUD `setHud('Moves', n)`.
+- Level from `ctx.subRng('level')`: shuffle the 20 balls, deal 4 per tube into 5 tubes; reject if any tube is already a full single color; verify solvable with `solve(tubes, maxNodes = 20000)`; retry up to 50 times (deterministically, from the same rng).
+- Solved when every non-empty tube is full and single-symbol → `finish({score: moves})`.
+- Keyboard: tubes are buttons; Enter/Space selects/pours.
+- Tests: `pour` rules (each rejection case + a partial pour); `isSolved`; `makeLevel` solvable for 30 seeds and deterministic; `solve` returns a path or null.
+
+## G16 — Odd One Out (T4.4)
+
+Registry: `id:'odd-one-out'`, `slug:'odd-one-out'`, `title:'Odd One Out'`, `icon:'🔍'`, `category:'memory'`, `mood:'focus'`, `timing:'countdown'`,
+`durations:[30,60]`, `defaultDuration:60`, `modes:['normal','daily','zen']`, `score:{direction:'higher',unit:'points',tiers:[4,8,14]}`, `order:17`.
+- `tagline`: "Two pictures flicker. Spot the one tile that changes."
+- `description`: "Spot the single tile that changes between two flickering grids. A free visual attention game for quick breaks."
+- `intro`: "The grid flickers between two versions. Tap the one tile that is different."
+
+Rules:
+- Puzzle `i` from `ctx.subRng('p'+i)`; grid size by index: `i < 3` → 4×4, `i < 7` → 5×5, else 6×6 (cells ≥ 44 px, fits 360 px).
+- Each cell = `{shape: 0..2 (● ■ ▲), tone: 0..3 (four colors from the Okabe–Ito set)}`. Grid B = grid A with **exactly one** cell changed (different shape or tone). `makeOddPuzzle(size, rng)` → `{a, b, diffIndex}`.
+- Display alternates A (700 ms) → blank (150 ms) → B (700 ms) → blank (150 ms)… (≈ 1.2 flicker cycles/s). With `reducedMotion`, show A and B **side by side**, static, labelled "Grid A" / "Grid B".
+- Tap a cell: correct → +1, new puzzle; wrong → −1 (min 0), same puzzle continues.
+- Keyboard: cells are buttons in a grid; arrow keys move focus; Enter selects.
+- Tests: `makeOddPuzzle` differs in exactly one index for 500 seeds and all three sizes; `diffIndex` correct; deterministic; size by index.
+
+## G11 — Daily Word (T4.5)
+
+Language: English (decision D1 = `en`). Data module: `js/data/words-en.mjs`.
+Registry: `id:'daily-word'`, `slug:'daily-word'`, `title:'Daily Word'`, `icon:'🔤'`, `category:'word'`, `mood:'focus'`, `timing:'untimed'`,
+`modes:['daily','normal']`, `score:{direction:'lower',unit:'guesses',tiers:[5,4,3]}`, `order:18`, `data:['words-en']`.
+- `tagline`: "Guess the five-letter word in six tries. One new word a day."
+- `description`: "A free daily five-letter word guessing game. Six tries, one new word every day, plus unlimited practice."
+- `intro`: "Guess the 5-letter word in 6 tries. Each guess shows which letters fit."
+(English only — decisions D1/D2.)
+
+Rules:
+- Data module `js/data/words-en.mjs`: `export const ANSWERS` (lowercase, exactly 5 letters a–z, ≥ 500 words, common everyday words, **pre-shuffled once**) and `export const ALLOWED = new Set([...ANSWERS, ...extra])` (≥ 5000 words). **Exclude** slurs, profanity and sexual words from both lists (audience includes teenagers). License + source in `docs/DATA_SOURCES.md` (AGENTS §9).
+- Daily answer: `ANSWERS[daysSinceEpoch(date) % ANSWERS.length]`. Normal mode = practice: word from `ctx.subRng('p')`, recorded as a normal best (↓ guesses).
+- Feedback per letter by `scoreGuess(guess, answer)` — **two-pass algorithm** (greens first, then yellows consuming remaining letter counts). Visuals: correct = filled + ✓, present = ring + •, absent = dim; each tile has an aria-label like "A, correct".
+- Input: on-screen keyboard (QWERTY) + physical keyboard (letters, Enter, Backspace). Key caps show the best known state with the same marks. A guess not in `ALLOWED` → shake + "Not in word list", no attempt used. HUD `setHud('Guess', '2/6')`.
+- Win → `finish({score: guessesUsed, detail: 'solved in n/6'})`. Lose after 6 → `finish({score: 7, failed: true, detail: 'The word was <ANSWER>'})`.
+- In `daily` mode a finished game is stored once per day (core); reopening shows the finished board result.
+- Tests: `scoreGuess('allee','apple')` → `['correct','present','absent','absent','correct']`; `scoreGuess('apple','apple')` all correct; `scoreGuess('eerie','there')` handles duplicates (write the expected array by running the two-pass rule by hand and comment it); `dailyIndex(dateKey, len)` stable across 400 consecutive days (no out-of-range); data validity (5 letters a–z, no duplicates, ANSWERS ⊆ ALLOWED).
+
+## G12 — Word Scramble (T4.6)
+
+Registry: `id:'word-scramble'`, `slug:'word-scramble'`, `title:'Word Scramble'`, `icon:'🔀'`, `category:'word'`, `mood:'focus'`, `timing:'countdown'`,
+`durations:[30,60]`, `defaultDuration:60`, `modes:['normal','daily','zen']`, `score:{direction:'higher',unit:'words',tiers:[4,8,12]}`, `order:19`, `data:['words-en']`.
+- `tagline`: "Unscramble as many words as you can in a minute."
+- `description`: "Rearrange the letters to make words before time runs out. A free word game for short breaks."
+- `intro`: "Tap letters in order to spell a word. Skip any word without penalty."
+
+Rules:
+- Word `i` from `ctx.subRng('w'+i)`, picked from `WORDS_BY_LEN` (4–7 letters, common, non-offensive; same data module or a second list). Length by index: `i < 3` → 4–5, `i < 8` → 5–6, else 6–7.
+- `scramble(word, rng)` returns the letters in a different order (retry up to 20 times; if all letters are identical return as is — such words must not be in the list).
+- UI: letter tiles (≥ 48 px); tapping appends the letter to the answer row (tile becomes disabled); **⌫** removes the last letter, **Clear**, **Skip** (no penalty, next word). When the answer row is full: if it equals **any** word in `VALID` that uses exactly the same letters → +1 and next word; else shake + clear (no penalty).
+- Keyboard: type letters (matches an unused tile), Backspace, Enter does nothing (auto-submit), Tab to Skip.
+- Tests: `scramble` is a permutation and differs from the word; `acceptWord(typed, letters, VALID)` accepts the target and another valid anagram, rejects wrong letters; length-by-index bands; deterministic; data validity.
+
+## G17 — Dodge Lane (T5.1)  *(canvas game)*
+
+Registry: `id:'dodge-lane'`, `slug:'dodge-lane'`, `title:'Dodge Lane'`, `icon:'🚧'`, `category:'reflex'`, `mood:'challenge'`, `timing:'untimed'`,
+`modes:['normal','daily']`, `score:{direction:'higher',unit:'rows',tiers:[15,30,50]}`, `order:20`.
+- `tagline`: "Switch lanes. Dodge everything. Survive."
+- `description`: "Tap left or right to switch between three lanes and dodge the falling blocks. A free reflex game for short breaks."
+- `intro`: "Tap the left or right side to change lane and avoid the blocks."
+
+Follow the canvas rules of G10. Logical size 300×480, 3 lanes (100 px each).
+
+Rules:
+- Player is a ▲ at the bottom (y ≈ 420). Moving one lane = 80 ms slide (instant with `reducedMotion`).
+- Rows spawn on a game-time schedule: `intervalSeconds(t) = max(0.55, 1.1 − 0.012·t)`; fall speed `speed(t) = min(420, 170 + 4·t)` px/s. Row `k` from `ctx.subRng('r'+k)`: choose the **open lanes** with `nextOpenLanes(prevOpen, rng)`: open set size 2 with probability `max(0.15, 0.4 − 0.005·k)` else 1; it must contain at least one lane within **distance ≤ 1** of some lane in `prevOpen`, and at least one lane is always open. Blocks fill the other lanes.
+- A row passed (its y goes below the player) = +1.
+- Collision: rectangle overlap with a 6 px forgiveness inset on the player's hitbox → game over: `finish({score: rows, detail: 'survived <s> s'})`; `vibrate(80)`.
+- Input: `pointerdown` on the left/right half of the canvas moves one lane left/right; keys ←/→ and A/D.
+- Tests: `nextOpenLanes` — for 10000 steps from several seeds the open set is never empty and always reachable from the previous open set; `intervalSeconds`/`speed` at t = 0, 30, 60, 100; `collides`; deterministic row sequence by seed.
