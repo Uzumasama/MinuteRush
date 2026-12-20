@@ -31,33 +31,28 @@
   <p>Take a quick break, test your reflexes and memory, and see if you can beat your personal best. No download needed.</p>
 </section>
 <section class="dashboard" aria-label="Player statistics">
-  <div class="dashbox dailybox"><div><div class="label">⚡ Today's challenge</div><strong id="dailyTitle">Quick Tap</strong><p id="dailyDesc">A fresh challenge every day.</p></div><button class="primary" id="dailyButton">Play today’s game →</button></div>
+  <div class="dashbox dailybox"><div><div class="label">⚡ Today's challenge</div><strong id="dailyTitle">Quick Tap</strong><p id="dailyDesc">A fresh challenge every day.</p></div><a class="primary" id="dailyButton" href="/play/quick-tap">Play today’s game →</a></div>
   <div class="dashbox"><div class="label">Games played</div><strong id="totalGames">0</strong></div>
   <div class="dashbox"><div class="label">Combined best scores</div><strong id="totalBest">0</strong></div>
 </section>
 <section class="cards" id="cards" aria-label="Choose a mini-game">
-  <article class="card"><div class="icon" aria-hidden="true">🎯</div><h2>Quick Tap</h2><p>Tap the target as many times as you can before the 60-second timer runs out. How fast are your reflexes?</p><button class="play" data-game="tap">Play Quick Tap →</button><div class="best" id="best-tap">Personal best: 0</div></article>
-  <article class="card"><div class="icon" aria-hidden="true">🧠</div><h2>Memory Grid</h2><p>Memorize the glowing tiles, then tap the ones you remember. Each round gets a little harder.</p><button class="play" data-game="memory">Play Memory Grid →</button><div class="best" id="best-memory">Personal best: 0</div></article>
-  <article class="card"><div class="icon" aria-hidden="true">🔢</div><h2>Number Rush</h2><p>Tap the numbers in ascending order, from smallest to largest. Stay focused and keep your streak going.</p><button class="play" data-game="number">Play Number Rush →</button><div class="best" id="best-number">Personal best: 0</div></article>
+<!-- GENERATED:GAME_CARDS:START -->
+<article class="card" data-category="reflex" data-mood="challenge"><div class="icon" aria-hidden="true">🎯</div><h2>Quick Tap</h2><p>Tap the target as many times as you can before the 60-second timer runs out.</p><a class="play" href="/play/quick-tap">Play →</a><div class="best" id="best-tap">Personal best: 0</div></article>
+<article class="card" data-category="memory" data-mood="focus"><div class="icon" aria-hidden="true">🧠</div><h2>Memory Grid</h2><p>Memorize the glowing tiles, then tap the ones you remember.</p><a class="play" href="/play/memory-grid">Play →</a><div class="best" id="best-memory">Personal best: 0</div></article>
+<article class="card" data-category="logic" data-mood="focus"><div class="icon" aria-hidden="true">🔢</div><h2>Number Rush</h2><p>Tap the numbers in ascending order, from smallest to largest.</p><a class="play" href="/play/number-rush">Play →</a><div class="best" id="best-number">Personal best: 0</div></article>
+<!-- GENERATED:GAME_CARDS:END -->
 </section>
 <section class="info-section" aria-labelledby="how-it-works-title">
   <div class="info-panel">
-    <h2 id="how-it-works-title">Three quick games. One minute at a time.</h2>
-    <p>MinuteRush is a free collection of small browser games made for short breaks. Choose a challenge, play for 60 seconds, and try to beat your own best score. The games run on this page, so there is nothing to install and no account to create.</p>
+    <h2 id="how-it-works-title">A few quick games. One minute at a time.</h2>
+    <p>MinuteRush is a free collection of small browser games made for short breaks. Choose a challenge, play for 60 seconds, and try to beat your own best score. The games open on their own pages, so there is nothing to install and no account to create.</p>
     <div class="info-grid">
-      <article>
-        <h3>Quick Tap — a reflex challenge</h3>
-        <p>Tap the target as often as you can before the 60-second timer ends. Each successful tap adds one point. It is a simple way to test how quickly you can respond.</p><p><a href="quick-tap-guide">Read the Quick Tap guide →</a></p>
-      </article>
-      <article>
-        <h3>Memory Grid — a visual memory game</h3>
-        <p>Watch the highlighted tiles, then select the positions you remember. Complete a pattern to move on to a harder round. Incorrect choices reduce your score.</p><p><a href="memory-grid-guide">Read the Memory Grid guide →</a></p>
-      </article>
-      <article>
-        <h3>Number Rush — a number sequence game</h3>
-        <p>Look at the shuffled numbers and select them from smallest to largest. Correct selections earn points, while mistakes cost a point.</p><p><a href="number-rush-guide">Read the Number Rush guide →</a></p>
-      </article>
-    </div>
+<!-- GENERATED:GUIDE_LINKS:START -->
+<article><h3>Quick Tap</h3><p>Tap the target as many times as you can before the 60-second timer runs out.</p><a href="/quick-tap-guide">Read the Quick Tap guide →</a></article>
+<article><h3>Memory Grid</h3><p>Memorize the glowing tiles, then tap the ones you remember.</p><a href="/memory-grid-guide">Read the Memory Grid guide →</a></article>
+<article><h3>Number Rush</h3><p>Tap the numbers in ascending order, from smallest to largest.</p><a href="/number-rush-guide">Read the Number Rush guide →</a></article>
+<!-- GENERATED:GUIDE_LINKS:END -->
+</div>
     <p>Not sure which challenge fits your break? <a href="choose-a-game">Compare the three games and choose where to start →</a></p>
     <h2>How to play MinuteRush</h2>
     <ol>
@@ -85,143 +80,13 @@
     </div>
   </div>
 </section>
-<section class="screen" id="gameScreen" aria-labelledby="gameTitle">
-  <div class="game-head"><h2 id="gameTitle" tabindex="-1">Quick Tap</h2><div class="stats"><div class="stat"><span>TIME</span><strong><span id="time">60</span>s</strong></div><div class="stat"><span>SCORE</span><strong id="score">0</strong></div></div></div>
-  <div class="progress" id="timeProgress" role="progressbar" aria-label="Time remaining" aria-live="off" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60"><div class="bar" id="bar"></div></div>
-  <div class="playarea" id="playarea" aria-live="off"></div><p id="gameAnnouncement" class="notice" role="status" aria-live="polite" aria-atomic="true"></p>
-  <div class="controls"><button class="secondary" id="backButton">← Back to games</button><button class="primary" id="startButton">Start 60-second round</button></div>
-</section>
+
 </main>
 <footer>
   <nav class="footer-links" aria-label="Footer navigation"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav>
   MinuteRush is a small independent project made for fun, focus, and friendly personal challenges.
 </footer>
 </div>
-<script>
-"use strict";
-const GAME_NAMES={tap:"Quick Tap",memory:"Memory Grid",number:"Number Rush"};
-const GAME_DESCRIPTIONS={tap:"Tap the target as many times as you can in 60 seconds.",memory:"Remember the glowing tiles, then tap each one.",number:"Tap the numbers from smallest to largest."};
-let game="tap",score=0,timeLeft=60,timer=null,started=false,ended=false,lit=[],memoryLevel=3,memoryPhase="show",pickedCells=new Set(),nextNumber=1,numbers=[],roundToken=0,lastGameTrigger=null;
-const $=id=>document.getElementById(id);
-function bestKey(g){return "minuterush-best-"+g}
-function readStoredCount(key){
-  try{
-    const value=Number(localStorage.getItem(key)||0);
-    return Number.isSafeInteger(value)&&value>=0?value:0;
-  }catch{return 0}
-}
-function writeStoredCount(key,value){
-  try{localStorage.setItem(key,String(value));return true}catch{return false}
-}
-function localDateKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
-function dailyGameFor(date=new Date()){const days=Math.floor(new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime()/86400000);return ["tap","memory","number"][days%3]}
-const dailyGame=dailyGameFor();
-function updateBests(){
-  ["tap","memory","number"].forEach(g=>{$("best-"+g).textContent="Personal best: "+readStoredCount(bestKey(g))});
-  $("totalGames").textContent=readStoredCount("minuterush-total-games");
-  $("totalBest").textContent=["tap","memory","number"].reduce((sum,g)=>sum+readStoredCount(bestKey(g)),0);
-  $("dailyTitle").textContent=GAME_NAMES[dailyGame];
-  $("dailyDesc").textContent=GAME_DESCRIPTIONS[dailyGame];
-}
-function startGame(g){
-  if(!GAME_NAMES[g])return;
-  lastGameTrigger=document.activeElement;
-  clearInterval(timer);roundToken++;game=g;score=0;timeLeft=60;started=false;ended=false;lit=[];pickedCells.clear();
-  $("score").textContent="0";$("time").textContent="60";$("bar").style.width="100%";$("timeProgress").setAttribute("aria-valuenow","60");
-  $("gameTitle").textContent=GAME_NAMES[g];$("gameScreen").classList.add("active");
-  $("cards").hidden=true;document.querySelector(".dashboard").hidden=true;
-  $("startButton").textContent="Start 60-second round";$("startButton").disabled=false;
-  $("gameAnnouncement").textContent=GAME_NAMES[g]+" selected. Choose Start 60-second round when ready.";renderReady();$("gameScreen").scrollIntoView({behavior:"smooth",block:"start"});$("gameTitle").focus({preventScroll:true});
-}
-function renderReady(){
- const a=$("playarea");
- const intro={tap:["🎯","Ready to test your reflexes?","Tap the target as many times as you can in 60 seconds."],memory:["🧠","Train your memory","Remember the glowing tiles, then tap the same positions."],number:["🔢","Put your focus to the test","Tap the numbers in ascending order. Correct picks earn points; mistakes cost one point."]}[game];
- a.innerHTML=`<div style="font-size:3rem" aria-hidden="true">${intro[0]}</div><h3>${intro[1]}</h3><p>${intro[2]}</p>`;
-}
-function beginRound(){
- if(started||ended)return;
- started=true;$("gameAnnouncement").textContent=GAME_NAMES[game]+" round started. You have 60 seconds.";$("startButton").textContent="Round in progress…";$("startButton").disabled=true;
- timeLeft=60;score=0;updateScore();$("time").textContent=timeLeft;renderGame();
- timer=setInterval(()=>{timeLeft=Math.max(0,timeLeft-1);$("time").textContent=timeLeft;$("bar").style.width=(timeLeft/60*100)+"%";$("timeProgress").setAttribute("aria-valuenow",String(timeLeft));if(timeLeft===10)$("gameAnnouncement").textContent="10 seconds remaining.";if(timeLeft<=0)finishGame()},1000);
-}
-function renderGame(){if(game==="tap")renderTap();if(game==="memory"){memoryLevel=3;newMemoryRound()}if(game==="number")newNumberRound()}
-function renderTap(){
- $("playarea").innerHTML='<p>Tap the target! Each successful tap earns 1 point.</p><button class="target" id="tapTarget" aria-label="Tap target">＋</button>';
- $("tapTarget").addEventListener("click",tapTarget);
-}
-function tapTarget(){if(!started||ended)return;score++;updateScore();if(score%10===0)$("gameAnnouncement").textContent=score+" points. Keep going!";const b=$("tapTarget");if(b){b.animate([{transform:"scale(1)"},{transform:"scale(.88)"},{transform:"scale(1)"}],{duration:100})}}
-function newMemoryRound(){
- if(ended||!started)return;
- const token=++roundToken;memoryPhase="show";pickedCells.clear();lit=[];
- while(lit.length<memoryLevel){const n=Math.floor(Math.random()*9);if(!lit.includes(n))lit.push(n)}
- drawGrid();
- setTimeout(()=>{if(ended||!started||token!==roundToken)return;memoryPhase="pick";drawGrid()},900);
-}
-function drawGrid(announcePhase=true){
- const a=$("playarea");
- const focusWasInPlayarea=a.contains(document.activeElement);
- const focusedCell=focusWasInPlayarea&&document.activeElement.dataset?document.activeElement.dataset.cell:null;
- if(announcePhase)$("gameAnnouncement").textContent=memoryPhase==="show"?"Memorize the highlighted tiles.":"The highlights are hidden. Select the tiles you remember.";
- a.innerHTML=`<p>${memoryPhase==="show"?"Memorize the glowing tiles…":"Now tap every tile that glowed."}</p><div class="grid">${Array.from({length:9},(_,i)=>`<button class="cell ${memoryPhase==="show"&&lit.includes(i)?"lit":""} ${pickedCells.has(i)?"picked":""}" id="cell-${i}" data-cell="${i}" aria-label="Tile ${i+1}" ${memoryPhase==="show"||pickedCells.has(i)?"disabled":""}></button>`).join("")}</div><p class="notice">Tiles to find: ${lit.length-pickedCells.size}</p>`;
- a.querySelectorAll("[data-cell]").forEach(b=>b.addEventListener("click",()=>pickCell(Number(b.dataset.cell))));
- if(focusedCell!==null||focusWasInPlayarea){const next=(focusedCell!==null?a.querySelector(`[data-cell="${focusedCell}"]:not(:disabled)`):null)||a.querySelector("[data-cell]:not(:disabled)");if(next)next.focus({preventScroll:true});}
-}
-function pickCell(i){
- if(!started||ended||memoryPhase!=="pick"||pickedCells.has(i))return;
- const c=$("cell-"+i);
- if(lit.includes(i)){
-  pickedCells.add(i);score++;updateScore();$("gameAnnouncement").textContent="Correct tile. "+(lit.length-pickedCells.size)+" tiles remaining.";
-  if(lit.every(n=>pickedCells.has(n))){$("gameAnnouncement").textContent="Pattern complete. Next level.";memoryLevel=Math.min(8,memoryLevel+1);const token=++roundToken;setTimeout(()=>{if(started&&!ended&&token===roundToken)newMemoryRound()},350)}
-  else drawGrid(false);
- }else{
-  score=Math.max(0,score-1);updateScore();$("gameAnnouncement").textContent="Incorrect tile. One point deducted. Try another tile.";c.classList.add("wrong");c.style.background="var(--danger)";
-  setTimeout(()=>{if(c&&c.isConnected){c.style.background="";c.classList.remove("wrong")}},300);
- }
-}
-function newNumberRound(){
- if(ended||!started)return;
- const restoreNumberFocus=$("playarea").contains(document.activeElement);
- nextNumber=1;numbers=[];
- while(numbers.length<5){const n=Math.floor(Math.random()*89)+1;if(!numbers.includes(n))numbers.push(n)}
- numbers.sort((a,b)=>a-b);
- const shuffled=[...numbers].sort(()=>Math.random()-.5);
- $("gameAnnouncement").textContent="New number round. Select the numbers from smallest to largest.";
- $("playarea").innerHTML=`<p>Tap the numbers in ascending order, starting with the smallest.</p><div class="number-options">${shuffled.map(n=>`<button class="number-btn" data-number="${n}">${n}</button>`).join("")}</div><p id="numberFeedback" aria-live="polite">Find the smallest number first.</p>`;
- $("playarea").querySelectorAll("[data-number]").forEach(b=>b.addEventListener("click",()=>pickNumber(Number(b.dataset.number))));
- if(restoreNumberFocus){const first=$("playarea").querySelector("[data-number]");if(first)first.focus({preventScroll:true});}
-}
-function pickNumber(n){
- if(!started||ended)return;
- const btn=$("playarea").querySelector(`[data-number="${n}"]`);
- if(n===numbers[nextNumber-1]){
-  if(btn)btn.disabled=true;score++;nextNumber++;updateScore();
-  if(nextNumber>numbers.length){const token=++roundToken;setTimeout(()=>{if(started&&!ended&&token===roundToken)newNumberRound()},250)}
-  else $("numberFeedback").textContent="Nice! Find the next number.";
- }else{
-  score=Math.max(0,score-1);updateScore();$("numberFeedback").textContent="Not quite — try again!";
- }
-}
-function updateScore(){$("score").textContent=score}
-function finishGame(){
- clearInterval(timer);roundToken++;ended=true;started=false;
- $("startButton").disabled=false;$("startButton").textContent="Play again";
- const old=readStoredCount(bestKey(game)),isBest=score>old;
- if(isBest)writeStoredCount(bestKey(game),score);
- writeStoredCount("minuterush-total-games",readStoredCount("minuterush-total-games")+1);
- $("gameAnnouncement").textContent=`Round complete. Your ${GAME_NAMES[game]} score is ${score}.${isBest?" New personal best!":""}`;
- $("playarea").innerHTML=`<div style="font-size:3rem" aria-hidden="true">${isBest?"🏆":"⚡"}</div><div class="result">Time's up!</div><h3>Your score: ${score}</h3><p>${isBest?"New personal best! You beat your previous high score.":"Keep practicing and see if you can beat your personal best."}</p>`;
- updateBests();
-}
-function quitGame(){
- $("gameAnnouncement").textContent="Game closed. Returned to game selection.";clearInterval(timer);roundToken++;started=false;ended=true;
- $("gameScreen").classList.remove("active");$("cards").hidden=false;document.querySelector(".dashboard").hidden=false;
- $("startButton").disabled=false;$("cards").scrollIntoView({behavior:"smooth",block:"start"});if(lastGameTrigger&&lastGameTrigger.isConnected)lastGameTrigger.focus({preventScroll:true});
-}
-document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>startGame(b.dataset.game)));
-$("dailyButton").addEventListener("click",()=>startGame(dailyGame));
-$("startButton").addEventListener("click",beginRound);
-$("backButton").addEventListener("click",quitGame);
-updateBests();
-</script>
+<script type="module" src="/js/home.mjs"></script>
 </body>
 </html>

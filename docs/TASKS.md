@@ -80,7 +80,7 @@ The owner edits the Status column. Treat any status other than `OPEN` as decided
 
 - [x] **T0.7 Port Number Rush** — Needs: T0.6 — parity with spec L3. `id:'number', slug:'number-rush'`.
 
-- [ ] **T0.8 Home page from the registry** — Needs: T0.7
+- [x] **T0.8 Home page from the registry** — Needs: T0.7
   - In `index.html`: add the GAME_CARDS markers around the card list (generated cards: icon, title, tagline, "Play →" link to `/play/<slug>`, `Personal best` line with `id="best-<id>"`, `data-category`, `data-mood`); load `/js/home.mjs` (module) instead of the inline engine and **delete the inline game engine**.
   - `js/home.mjs`: fills personal bests, total games, "combined best" (unchanged behavior for now), and the daily card with the same day-rotation as today (`tap, memory, number`), linking to `/play/<slug>`.
   - Replace the "Three quick games…" info panel wording with count-free wording ("A few quick games. One minute at a time.") and replace the 3-article grid by a generated list of guide links (also between markers `GUIDE_LINKS`). Keep How-to-play and FAQ text; fix the FAQ statements that are no longer true.
@@ -202,3 +202,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-5-quick-tap`: ported Quick Tap with its legacy 60-second score key and verified play, replay, and browser history.
 - 2026-12-20 — `codex/t0-6-memory-grid`: ported the legacy tile rounds, fixed sitemap generation with multiple games, and verified scoring in Chromium.
 - 2026-12-20 — `codex/t0-7-number-rush`: ported five-number rounds with deterministic shuffling and verified scores, results, and the legacy record in Chrome.
+
+- 2026-12-20 — `codex/t0-8-home-registry`: connected generated home cards and guide links; automated checks and browser parity audit pass; three completed rounds raised total 3 → 6 while legacy bests stayed 4/3/4.
