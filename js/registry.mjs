@@ -16,6 +16,24 @@ export const GAMES = [{
   scoreVersion: 1,
   order: 1,
   data: []
+}, {
+  id: 'memory',
+  slug: 'memory-grid',
+  title: 'Memory Grid',
+  icon: '🧠',
+  category: 'memory',
+  mood: 'focus',
+  tagline: 'Memorize the glowing tiles, then tap the ones you remember.',
+  description: 'Take a one-minute break with quick, free browser mini-games. Test your reflexes, memory, and number skills with MinuteRush.',
+  intro: 'Remember the glowing tiles, then tap the same positions.',
+  timing: 'countdown',
+  durations: null,
+  defaultDuration: null,
+  modes: ['normal'],
+  score: { direction: 'higher', unit: 'points', tiers: null },
+  scoreVersion: 1,
+  order: 2,
+  data: []
 }];
 
 export function validateRegistry(games) {

@@ -13,9 +13,6 @@
     <loc>https://minuterush-github.cokso344.workers.dev/privacy</loc>
   </url>
   <url>
-    <loc>https://minuterush-github.cokso344.workers.dev/memory-grid-guide</loc>
-  </url>
-  <url>
     <loc>https://minuterush-github.cokso344.workers.dev/number-rush-guide</loc>
   </url>
   <url>
@@ -26,5 +23,11 @@
   </url>
   <url>
     <loc>https://minuterush-github.cokso344.workers.dev/quick-tap-guide</loc>
+  </url>
+  <url>
+    <loc>https://minuterush-github.cokso344.workers.dev/play/memory-grid</loc>
+  </url>
+  <url>
+    <loc>https://minuterush-github.cokso344.workers.dev/memory-grid-guide</loc>
   </url>
 </urlset>
