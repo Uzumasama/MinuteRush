@@ -202,3 +202,5 @@ Errors (exit 1):
 - 2026-12-20 — `codex/t0-5-quick-tap`: ported Quick Tap with its legacy 60-second score key and verified play, replay, and browser history.
 - 2026-12-20 — `codex/t0-6-memory-grid`: ported the legacy tile rounds, fixed sitemap generation with multiple games, and verified scoring in Chromium.
 - 2026-12-20 — `codex/t0-7-number-rush`: ported five-number rounds with deterministic shuffling and verified scores, results, and the legacy record in Chrome.
+
+- 2026-12-20 — `codex/t0-8-home-registry`: connected generated home cards and guide links; automated checks pass, browser parity audit pending.

@@ -45,6 +45,13 @@ if (home.includes(start) && home.includes(end)) {
   home = home.slice(0, home.indexOf(start) + start.length) + '\n' + cards + '\n' + home.slice(home.indexOf(end));
   await writeIfChanged('index.html', home);
 } else console.log('Game card markers absent; leaving index.html unchanged.');
+const guideStart = '<!-- GENERATED:GUIDE_LINKS:START -->';
+const guideEnd = '<!-- GENERATED:GUIDE_LINKS:END -->';
+if (home.includes(guideStart) && home.includes(guideEnd)) {
+  const guides = GAMES.map(game => `<article><h3>${escape(game.title)}</h3><p>${escape(game.tagline)}</p><a href="/${escape(game.slug)}-guide">Read the ${escape(game.title)} guide →</a></article>`).join('\n');
+  home = home.slice(0, home.indexOf(guideStart) + guideStart.length) + '\n' + guides + '\n' + home.slice(home.indexOf(guideEnd));
+  await writeIfChanged('index.html', home);
+}
 const sitemap = await read('sitemap.xml');
 const staticUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).filter(url =>
   !GAMES.some(game => url === `${SITE_URL}/play/${game.slug}` || url === `${SITE_URL}/${game.slug}-guide`));
