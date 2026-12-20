@@ -34,6 +34,24 @@ export const GAMES = [{
   scoreVersion: 1,
   order: 2,
   data: []
+}, {
+  id: 'number',
+  slug: 'number-rush',
+  title: 'Number Rush',
+  icon: '🔢',
+  category: 'logic',
+  mood: 'focus',
+  tagline: 'Tap the numbers in ascending order, from smallest to largest.',
+  description: 'Take a one-minute break with quick, free browser mini-games. Test your reflexes, memory, and number skills with MinuteRush.',
+  intro: 'Tap the numbers in ascending order. Correct picks earn points; mistakes cost one point.',
+  timing: 'countdown',
+  durations: null,
+  defaultDuration: null,
+  modes: ['normal'],
+  score: { direction: 'higher', unit: 'points', tiers: null },
+  scoreVersion: 1,
+  order: 3,
+  data: []
 }];
 
 export function validateRegistry(games) {

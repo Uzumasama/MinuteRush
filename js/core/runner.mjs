@@ -26,7 +26,7 @@ export function mountRunner(root, game, create, options = {}) {
     h('div', { class: 'game-head' }, title, h('div', { class: 'stats' }, timeCell, scoreCell)),
     progress, area, announcement, h('div', { class: 'controls' }, startButton, backButton)));
   function ready() {
-    const legacyReadyTitle = { tap: 'Ready to test your reflexes?', memory: 'Train your memory' }[game.id] ?? game.title;
+    const legacyReadyTitle = { tap: 'Ready to test your reflexes?', memory: 'Train your memory', number: 'Put your focus to the test' }[game.id] ?? game.title;
     area.replaceChildren(h('div', { 'aria-hidden': 'true', style: 'font-size:3rem' }, game.icon), h('h3', {}, legacyReadyTitle), h('p', {}, game.intro));
     announcement.textContent = `${game.title} selected. Choose ${startButton.textContent} when ready.`;
   }
